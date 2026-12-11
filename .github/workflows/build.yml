@@ -46,6 +46,8 @@ jobs:
       - name: build ${{ matrix.version }}
         working-directory: ${{ matrix.dir }}
         run: ./gradlew :${{ matrix.version }}:build
+      - name: smoke test ${{ matrix.version }}
+        run: bash scripts/smoke.sh ${{ matrix.version }} ${{ matrix.dir }}
       - name: upload ${{ matrix.version }}
         uses: actions/upload-artifact@v4
         with:
