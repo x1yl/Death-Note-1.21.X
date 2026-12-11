@@ -8,7 +8,7 @@ jobs:
       list: ${{ steps.read.outputs.list }}
     steps:
       - name: checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: validate gradle wrapper
         uses: gradle/actions/wrapper-validation@v4
       - name: read version matrix
@@ -34,9 +34,9 @@ jobs:
         include: ${{ fromJson(needs.versions.outputs.list) }}
     steps:
       - name: checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: setup jdk 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: '25'
           distribution: 'microsoft'
@@ -44,7 +44,7 @@ jobs:
         working-directory: ${{ matrix.dir }}
         run: chmod +x ./gradlew
       - name: cache gradle
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.gradle/caches
@@ -76,7 +76,7 @@ jobs:
           done
           if [ "$ok" != 1 ]; then exit 1; fi
       - name: upload ${{ matrix.version }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: deathnote-${{ matrix.version }}
           path: |

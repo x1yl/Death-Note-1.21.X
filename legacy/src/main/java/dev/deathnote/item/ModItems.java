@@ -12,57 +12,42 @@ import net.minecraft.entity.living.effect.StatusEffects;
 //?}
 
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.World;
+import net.ornithemc.osl.core.api.util.NamespacedIdentifiers;
+import net.ornithemc.osl.items.api.ItemEvents;
+import net.ornithemc.osl.items.api.ItemRegistry;
 
 //? if <1.14 {
 import net.minecraft.item.FoodItem;
 //?}
 
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.resource.Identifier;
-import net.minecraft.world.World;
-
-//? if >=1.14 {
-/*import net.minecraft.item.UseAction;
-import net.minecraft.util.registry.Registry;
-*///?} else if >=1.13 {
-/*import net.minecraft.util.registry.Registry;
-*///?}
-
 import java.util.Random;
 
 public class ModItems {
 
-    //? if >=1.14 {
-    /*public static final Item SHINIGAMI_APPLE = registerItem(0, "shinigami_apple", new ShinigamiAppleItem());
-    public static final Item POTATO_CHIP = registerItem(0, "potato_chip", new PotatoChipItem());
-    public static final Item DEATH_NOTE_ITEM = registerItem(0, "death_note_item", new DeathNoteItem());
-    *///?} else {
-    public static final Item SHINIGAMI_APPLE = registerItem(31000, "shinigami_apple", new ShinigamiAppleItem());
-    public static final Item POTATO_CHIP = registerItem(31001, "potato_chip", new PotatoChipItem());
-    public static final Item DEATH_NOTE_ITEM = registerItem(31002, "death_note_item", new DeathNoteItem());
-    //?}
+    public static Item SHINIGAMI_APPLE;
+    public static Item POTATO_CHIP;
+    public static Item DEATH_NOTE_ITEM;
 
-    private static Item registerItem(int id, String name, Item item) {
-        //? if >=1.14 {
-        /*Registry.register(Registry.ITEM, new Identifier("deathnote", name), item);
-        *///?} else if >=1.13.1 {
-        /*Registry.ITEM.register(new Identifier("deathnote", name), item);
-        *///?} else {
+    private static <T extends Item> T register(String name, T item) {
         //? if <1.13 {
         item.setKey("deathnote." + name);
         //?}
-        //? if <1.9 {
-        /*Item.REGISTRY.register(id, new Identifier("deathnote:" + name), item);
-        *///?} else {
-        Item.REGISTRY.register(id, new Identifier("deathnote", name), item);
-        //?}
-        //?}
-        return item;
+        return ItemRegistry.register(NamespacedIdentifiers.from("deathnote", name), item);
     }
 
     public static void registerModItems() {
         DeathNote.LOGGER.info("Registering Mod Items for " + DeathNote.MOD_ID);
+
+        // Registration has to wait until vanilla item registration is done;
+        // doing it in the entrypoint is too early for models and creative tabs.
+        ItemEvents.REGISTER_ITEMS.register(() -> {
+            SHINIGAMI_APPLE = register("shinigami_apple", new ShinigamiAppleItem());
+            POTATO_CHIP = register("potato_chip", new PotatoChipItem());
+            DEATH_NOTE_ITEM = register("death_note_item", new DeathNoteItem());
+        });
     }
 
     //? if >=1.14 {
@@ -91,8 +76,8 @@ public class ModItems {
         }
 
         @Override
-        public UseAction getUseAction(ItemStack stack) {
-            return UseAction.EAT;
+        public net.minecraft.item.UseAction getUseAction(ItemStack stack) {
+            return net.minecraft.item.UseAction.EAT;
         }
     }
 
