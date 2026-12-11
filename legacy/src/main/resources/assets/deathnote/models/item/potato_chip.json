@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "builtin/generated",
   "textures": {
     "layer0": "deathnote:item/potato_chip"
   }

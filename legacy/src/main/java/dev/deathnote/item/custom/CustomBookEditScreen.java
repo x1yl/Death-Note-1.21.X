@@ -6,14 +6,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.inventory.BookEditScreen;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.Text;
 
 //? if >=1.9 {
 import net.minecraft.world.InteractionHand;
 //?}
-
-//? if >=1.13 {
-/*import net.minecraft.text.Text;
-*///?}
 import net.ornithemc.osl.networking.api.PacketBuffer;
 import net.ornithemc.osl.networking.api.PacketBuffers;
 import net.ornithemc.osl.networking.api.client.ClientPlayNetworking;
@@ -26,24 +23,6 @@ import java.util.List;
 @Environment(EnvType.CLIENT)
 public class CustomBookEditScreen extends BookEditScreen {
     private static final Logger LOGGER = LogManager.getLogger(CustomBookEditScreen.class);
-    private static final Field pagesField;
-
-    static {
-        Field tempField = null;
-        for (Field field : BookEditScreen.class.getDeclaredFields()) {
-            // The writable pages are the plain List field; the other list-like
-            // field is the NbtList read from the item.
-            if (field.getType() == List.class) {
-                tempField = field;
-                tempField.setAccessible(true);
-                break;
-            }
-        }
-        if (tempField == null) {
-            throw new RuntimeException(new NoSuchFieldException("No List field found in BookEditScreen"));
-        }
-        pagesField = tempField;
-    }
 
     //? if >=1.14 {
     /*public CustomBookEditScreen(PlayerEntity player, ItemStack book, InteractionHand hand) {
@@ -68,32 +47,46 @@ public class CustomBookEditScreen extends BookEditScreen {
         super.removed();
 
         try {
-            //? if >=1.14 {
-            /*@SuppressWarnings("unchecked")
-            List<String> bookText = (List<String>) pagesField.get(this);
-            if (!bookText.isEmpty()) {
-                String lastLine = bookText.get(bookText.size() - 1).trim();
-            *///?} else if >=1.13 {
-            /*@SuppressWarnings("unchecked")
-            List<Text> bookText = (List<Text>) pagesField.get(this);
-            if (!bookText.isEmpty()) {
-                String lastLine = bookText.get(bookText.size() - 1).getString().trim();
-            *///?} else {
-            @SuppressWarnings("unchecked")
-            List<String> bookText = (List<String>) pagesField.get(this);
-            if (!bookText.isEmpty()) {
-                String lastLine = bookText.get(bookText.size() - 1).trim();
-            //?}
-                String[] names = lastLine.split("\\s+");
-                String victimName = names[names.length - 1];
-                if (!victimName.isEmpty()) {
-                    PacketBuffer buf = PacketBuffers.make();
-                    buf.writeString(victimName);
-                    ClientPlayNetworking.send(DeathNote.CHANNEL, buf);
-                }
+            String victimName = extractVictimName();
+            if (victimName != null && !victimName.isEmpty()) {
+                PacketBuffer buf = PacketBuffers.make();
+                buf.writeString(victimName);
+                ClientPlayNetworking.send(DeathNote.CHANNEL, buf);
             }
         } catch (Exception e) {
             LOGGER.error("Failed to process Death Note effect", e);
         }
+    }
+
+    // The pages list is found by value rather than by name or position: field
+    // names and order differ between the dev (named) and production
+    // (intermediary) runtimes, and not every List field holds page text.
+    private String extractVictimName() throws Exception {
+        for (Field field : BookEditScreen.class.getDeclaredFields()) {
+            if (field.getType() != List.class) {
+                continue;
+            }
+            field.setAccessible(true);
+            Object value = field.get(this);
+            if (!(value instanceof List)) {
+                continue;
+            }
+            List<?> pages = (List<?>) value;
+            if (pages.isEmpty()) {
+                continue;
+            }
+            Object last = pages.get(pages.size() - 1);
+            if (!(last instanceof String) && !(last instanceof Text)) {
+                continue;
+            }
+            String lastLine = last instanceof Text ? ((Text) last).getString() : (String) last;
+            String trimmed = lastLine.trim();
+            if (trimmed.isEmpty()) {
+                continue;
+            }
+            String[] names = trimmed.split("\\s+");
+            return names[names.length - 1];
+        }
+        return null;
     }
 }
