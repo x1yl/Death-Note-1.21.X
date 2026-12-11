@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "deathnote",
+	"version": "${version}",
+	"name": "Death Note",
+	"description": "Adds Death Note Items into Minecraft",
+	"authors": [
+		"8percent"
+	],
+	"contact": {
+		"homepage": "https://ericlin.netlify.app/",
+		"sources": "https://github.com/ericafk0001/Death-Note-1.21.X"
+	},
+	"license": "MIT",
+	"icon": "assets/deathnote/icon.jpg",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.deathnote.DeathNote"
+		],
+		"fabric-datagen": [
+			"dev.deathnote.DeathNoteDataGenerator"
+		],
+		"client": [
+			"dev.deathnote.DeathNoteClient"
+		]
+	},
+	"mixins": [
+		"deathnote.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=${loader}",
+		"minecraft": "${minecraft}",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"another-mod": "*"
+	}
+}

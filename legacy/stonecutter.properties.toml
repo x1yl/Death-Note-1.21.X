@@ -1,0 +1,68 @@
+# Stonecutter build matrix for the Legacy Fabric releases (1.8-1.13). One
+# [[versions]] entry per build; `minecraft_version` is both the node name
+# under versions/ and the jar suffix, and `mc_compat` is the range the jar
+# claims in fabric.mod.json. `recipe_folder` is the directory the recipes are
+# packed into ("assets/deathnote/recipes" before 1.13, "data/deathnote/recipes"
+# on 1.13.2) and `recipe_format` selects the shared recipe sources in the
+# repository root. `yarn_build` is the Legacy Yarn build number.
+vcs = "1.12.2"
+
+[[versions]]
+minecraft_version = "1.12.2"
+mc_compat = "1.12.2"
+recipe_folder = "assets/deathnote/recipes"
+recipe_format = "legacy"
+yarn_build = "604"
+loader_version = "0.15.11"
+fabric_version = "1.13.5+1.12.2"
+java_version = "8"
+
+[[versions]]
+minecraft_version = "1.11.2"
+mc_compat = "1.11.2"
+recipe_folder = "assets/deathnote/recipes"
+recipe_format = "legacy"
+yarn_build = "604"
+loader_version = "0.15.11"
+fabric_version = "1.13.5+1.11.2"
+java_version = "8"
+
+[[versions]]
+minecraft_version = "1.10.2"
+mc_compat = "1.10.2"
+recipe_folder = "assets/deathnote/recipes"
+recipe_format = "legacy"
+yarn_build = "604"
+loader_version = "0.15.11"
+fabric_version = "1.13.5+1.10.2"
+java_version = "8"
+
+[[versions]]
+minecraft_version = "1.9.4"
+mc_compat = "1.9.4"
+recipe_folder = "assets/deathnote/recipes"
+recipe_format = "legacy"
+yarn_build = "604"
+loader_version = "0.15.11"
+fabric_version = "1.13.5+1.9.4"
+java_version = "8"
+
+[[versions]]
+minecraft_version = "1.8.9"
+mc_compat = "1.8.9"
+recipe_folder = "assets/deathnote/recipes"
+recipe_format = "legacy"
+yarn_build = "604"
+loader_version = "0.15.11"
+fabric_version = "1.13.5+1.8.9"
+java_version = "8"
+
+[[versions]]
+minecraft_version = "1.8"
+mc_compat = "1.8"
+recipe_folder = "assets/deathnote/recipes"
+recipe_format = "legacy"
+yarn_build = "604"
+loader_version = "0.15.11"
+fabric_version = "1.13.5+1.8"
+java_version = "8"

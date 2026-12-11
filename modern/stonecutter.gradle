@@ -1,0 +1,8 @@
+stonecutter.active '26.3'
+
+// Build every supported Minecraft version with a single command.
+tasks.register('buildAll') {
+	group = 'build'
+	description = 'Builds every registered Stonecutter version.'
+	dependsOn stonecutter.tasks.names('build')
+}

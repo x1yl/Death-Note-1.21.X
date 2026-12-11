@@ -1,0 +1,38 @@
+# Stonecutter build matrix for the unobfuscated (26.x) releases. One
+# [[versions]] entry per build; `minecraft_version` is both the node name
+# under versions/ and the jar suffix, and `mc_compat` is the range the jar
+# claims in fabric.mod.json. `recipe_folder` / `recipe_format` select the
+# recipe sources shared with the legacy build in the repository root.
+vcs = "26.3"
+
+[[versions]]
+minecraft_version = "26.4"
+mc_compat = ">=26.4 <26.5"
+recipe_folder = "recipe"
+recipe_format = "modern"
+loader_version = "0.20.1"
+fabric_version = "0.169.3+26.4"
+
+[[versions]]
+minecraft_version = "26.3"
+mc_compat = ">=26.3 <26.4"
+recipe_folder = "recipe"
+recipe_format = "modern"
+loader_version = "0.20.1"
+fabric_version = "0.169.0+26.3"
+
+[[versions]]
+minecraft_version = "26.2"
+mc_compat = ">=26.2 <26.3"
+recipe_folder = "recipe"
+recipe_format = "modern"
+loader_version = "0.20.1"
+fabric_version = "0.161.1+26.2"
+
+[[versions]]
+minecraft_version = "26.1"
+mc_compat = ">=26.1 <26.2"
+recipe_folder = "recipe"
+recipe_format = "modern"
+loader_version = "0.20.1"
+fabric_version = "0.145.1+26.1"

@@ -3,32 +3,159 @@
 # the range the jar claims in fabric.mod.json. `recipe_folder` is the data pack
 # directory the version reads ("recipes" before 1.21, "recipe" from 1.21 on) and
 # `recipe_format` is the ingredient syntax ("legacy" for {"item": ...}, "modern"
-# for plain ids from 1.21.2 on).
+# for plain ids from 1.21.2 on). `java_version` is the Java release the game
+# runs on (21 from 1.20.5, 17 from 1.18, 16 for 1.17, 8 before that).
 vcs = "1.21.1"
 
 [[versions]]
 minecraft_version = "1.21.11"
-mc_compat = ">=1.21.2 <1.21.12"
+mc_compat = ">=1.21.11 <1.21.12"
 recipe_folder = "recipe"
 recipe_format = "modern"
-yarn_mappings = "1.21.11+build.6"
 loader_version = "0.17.3"
 fabric_version = "0.141.6+1.21.11"
+java_version = "21"
+
+[[versions]]
+minecraft_version = "1.21.10"
+mc_compat = ">=1.21.9 <1.21.11"
+recipe_folder = "recipe"
+recipe_format = "modern"
+loader_version = "0.17.3"
+fabric_version = "0.138.4+1.21.10"
+java_version = "21"
+
+[[versions]]
+minecraft_version = "1.21.6"
+mc_compat = ">=1.21.6 <1.21.9"
+recipe_folder = "recipe"
+recipe_format = "modern"
+loader_version = "0.17.3"
+fabric_version = "0.128.2+1.21.6"
+java_version = "21"
+
+[[versions]]
+minecraft_version = "1.21.5"
+mc_compat = "1.21.5"
+recipe_folder = "recipe"
+recipe_format = "modern"
+loader_version = "0.17.3"
+fabric_version = "0.128.2+1.21.5"
+java_version = "21"
+
+[[versions]]
+minecraft_version = "1.21.2"
+mc_compat = ">=1.21.2 <1.21.5"
+recipe_folder = "recipe"
+recipe_format = "modern"
+loader_version = "0.16.10"
+fabric_version = "0.106.1+1.21.2"
+java_version = "21"
 
 [[versions]]
 minecraft_version = "1.21.1"
 mc_compat = ">=1.20.6 <1.21.2"
 recipe_folder = "recipe"
 recipe_format = "legacy"
-yarn_mappings = "1.21.1+build.3"
 loader_version = "0.16.10"
 fabric_version = "0.116.18+1.21.1"
+java_version = "21"
 
 [[versions]]
 minecraft_version = "1.20.5"
 mc_compat = "1.20.5"
 recipe_folder = "recipes"
 recipe_format = "legacy"
-yarn_mappings = "1.20.5+build.1"
 loader_version = "0.16.10"
 fabric_version = "0.97.8+1.20.5"
+java_version = "21"
+
+[[versions]]
+minecraft_version = "1.20.4"
+mc_compat = ">=1.20.2 <1.20.5"
+recipe_folder = "recipes"
+recipe_format = "legacy"
+loader_version = "0.15.11"
+fabric_version = "0.97.3+1.20.4"
+java_version = "17"
+
+[[versions]]
+minecraft_version = "1.20.1"
+mc_compat = ">=1.20 <1.20.2"
+recipe_folder = "recipes"
+recipe_format = "legacy"
+loader_version = "0.15.11"
+fabric_version = "0.92.13+1.20.1"
+java_version = "17"
+
+[[versions]]
+minecraft_version = "1.19.4"
+mc_compat = ">=1.19.3 <1.20"
+recipe_folder = "recipes"
+recipe_format = "legacy"
+loader_version = "0.14.25"
+fabric_version = "0.87.2+1.19.4"
+java_version = "17"
+
+[[versions]]
+minecraft_version = "1.19.2"
+mc_compat = ">=1.19 <1.19.3"
+recipe_folder = "recipes"
+recipe_format = "legacy"
+loader_version = "0.14.12"
+fabric_version = "0.77.0+1.19.2"
+java_version = "17"
+
+[[versions]]
+minecraft_version = "1.18.2"
+mc_compat = ">=1.18 <1.19"
+recipe_folder = "recipes"
+recipe_format = "legacy"
+loader_version = "0.13.3"
+fabric_version = "0.77.0+1.18.2"
+java_version = "17"
+
+[[versions]]
+minecraft_version = "1.17.1"
+mc_compat = ">=1.17 <1.18"
+recipe_folder = "recipes"
+recipe_format = "legacy"
+loader_version = "0.12.12"
+fabric_version = "0.46.1+1.17"
+java_version = "16"
+
+[[versions]]
+minecraft_version = "1.16.5"
+mc_compat = ">=1.16.2 <1.17"
+recipe_folder = "recipes"
+recipe_format = "legacy"
+loader_version = "0.11.7"
+fabric_version = "0.42.0+1.16"
+java_version = "8"
+
+[[versions]]
+minecraft_version = "1.16.1"
+mc_compat = ">=1.16 <1.16.2"
+recipe_folder = "recipes"
+recipe_format = "legacy"
+loader_version = "0.11.0"
+fabric_version = "0.41.3+1.16"
+java_version = "8"
+
+[[versions]]
+minecraft_version = "1.15.2"
+mc_compat = ">=1.15 <1.16"
+recipe_folder = "recipes"
+recipe_format = "legacy"
+loader_version = "0.10.8"
+fabric_version = "0.28.5+1.15"
+java_version = "8"
+
+[[versions]]
+minecraft_version = "1.14.4"
+mc_compat = "1.14.4"
+recipe_folder = "recipes"
+recipe_format = "legacy"
+loader_version = "0.10.8"
+fabric_version = "0.28.5+1.14"
+java_version = "8"

@@ -5,31 +5,43 @@ import dev.deathnote.item.ModItemGroups;
 import dev.deathnote.item.ModItems;
 import dev.deathnote.item.custom.CustomBookEditScreen;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ProjectileUtil;
+
+//? if >=1.20.5 {
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+//?}
+import net.minecraft.commands.CommandSource;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.CommandOutput;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.RaycastContext;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+//? if >=1.17 {
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+//?} else {
+/*import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+*///?}
 
 import java.util.function.Predicate;
 
 public class DeathNote implements ModInitializer {
 	public static final String MOD_ID = "deathnote";
+	//? if >=1.17 {
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+	//?} else {
+	/*public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
+	*///?}
 
 	private static final double MAX_TARGET_DISTANCE = 128.0;
 
@@ -39,45 +51,55 @@ public class DeathNote implements ModInitializer {
 		ModItemGroups.registerItemGroups();
 		ModItems.registerModItems();
 
+		//? if >=1.20.6 {
 		PayloadTypeRegistry.playC2S().register(CustomBookEditScreen.DeathNoteEffectPayload.ID, CustomBookEditScreen.DeathNoteEffectPayload.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(CustomBookEditScreen.DeathNoteEffectPayload.ID, (payload, context) -> {
-			String victimName = payload.victimName();
-			ServerPlayerEntity writer = context.player();
-			//? if >=1.20.6 {
-			MinecraftServer server = context.server();
-			//?} else {
-			/*MinecraftServer server = writer.getServer();
-			*///?}
-			if (server == null) {
-				return;
-			}
-			server.execute(() -> {
-				ServerCommandSource source = silentCommandSource(server);
-				if (server.getPlayerManager().getPlayer(victimName) != null) {
-					executeCommand(server, source, "title " + victimName + " times 20 60 20");
-					executeCommand(server, source, "title " + victimName + " subtitle {\"text\":\"Death Note claims another soul...\",\"color\":\"red\"}");
-					executeCommand(server, source, "title " + victimName + " title {\"text\":\"Your name was written\",\"color\":\"dark_red\"}");
-					executeCommand(server, source, "execute at " + victimName + " run playsound minecraft:entity.lightning_bolt.thunder player @a ~ ~ ~ 1 1");
-					new Thread(() -> {
-						try {
-							Thread.sleep(5000);
-							executeCommand(server, source, "execute at " + victimName + " run particle minecraft:smoke ~ ~1 ~ 0.5 0.5 0.5 0.1 100");
-							executeCommand(server, source, "kill " + victimName);
-						} catch (InterruptedException e) {
-							LOGGER.error("Death Note effect interrupted", e);
-						}
-					}).start();
-				} else {
-					LivingEntity target = findLookedAtMob(writer);
-					if (target != null) {
-						String targetId = target.getUuidAsString();
-						executeCommand(server, source, "execute at " + targetId + " run playsound minecraft:entity.lightning_bolt.thunder player @a ~ ~ ~ 1 1");
-						executeCommand(server, source, "execute at " + targetId + " run particle minecraft:smoke ~ ~1 ~ 0.5 0.5 0.5 0.1 100");
-						executeCommand(server, source, "kill " + targetId);
+			onVictimWritten(payload.victimName(), context.player(), context.server());
+		});
+		//?} else if >=1.20.5 {
+		/*PayloadTypeRegistry.playC2S().register(CustomBookEditScreen.DeathNoteEffectPayload.ID, CustomBookEditScreen.DeathNoteEffectPayload.CODEC);
+
+		ServerPlayNetworking.registerGlobalReceiver(CustomBookEditScreen.DeathNoteEffectPayload.ID, (payload, context) -> {
+			ServerPlayer writer = context.player();
+			onVictimWritten(payload.victimName(), writer, writer.getServer());
+		});
+		*///?} else {
+		/*ServerPlayNetworking.registerGlobalReceiver(CustomBookEditScreen.CHANNEL_ID, (server, player, handler, buf, sender) -> {
+			onVictimWritten(buf.readUtf(32767), player, server);
+		});
+		*///?}
+	}
+
+	private static void onVictimWritten(String victimName, ServerPlayer writer, MinecraftServer server) {
+		if (server == null) {
+			return;
+		}
+		server.execute(() -> {
+			CommandSourceStack source = silentCommandSource(server);
+			if (server.getPlayerList().getPlayerByName(victimName) != null) {
+				executeCommand(server, source, "title " + victimName + " times 20 60 20");
+				executeCommand(server, source, "title " + victimName + " subtitle {\"text\":\"Death Note claims another soul...\",\"color\":\"red\"}");
+				executeCommand(server, source, "title " + victimName + " title {\"text\":\"Your name was written\",\"color\":\"dark_red\"}");
+				executeCommand(server, source, "execute at " + victimName + " run playsound minecraft:entity.lightning_bolt.thunder player @a ~ ~ ~ 1 1");
+				new Thread(() -> {
+					try {
+						Thread.sleep(5000);
+						executeCommand(server, source, "execute at " + victimName + " run particle minecraft:smoke ~ ~1 ~ 0.5 0.5 0.5 0.1 100");
+						executeCommand(server, source, "kill " + victimName);
+					} catch (InterruptedException e) {
+						LOGGER.error("Death Note effect interrupted", e);
 					}
+				}).start();
+			} else {
+				LivingEntity target = findLookedAtMob(writer);
+				if (target != null) {
+					String targetId = target.getStringUUID();
+					executeCommand(server, source, "execute at " + targetId + " run playsound minecraft:entity.lightning_bolt.thunder player @a ~ ~ ~ 1 1");
+					executeCommand(server, source, "execute at " + targetId + " run particle minecraft:smoke ~ ~1 ~ 0.5 0.5 0.5 0.1 100");
+					executeCommand(server, source, "kill " + targetId);
 				}
-			});
+			}
 		});
 	}
 
@@ -86,55 +108,59 @@ public class DeathNote implements ModInitializer {
 	 * crosshair targeting: cast the look vector from the eyes, pick the closest
 	 * matching entity hitbox, then reject it if a block is in the way.
 	 */
-	private static LivingEntity findLookedAtMob(ServerPlayerEntity writer) {
-		//? if >=1.21.10 {
-		/*ServerWorld world = writer.getEntityWorld();
-		*///?} else {
-		ServerWorld world = writer.getServerWorld();
-		//?}
+	private static LivingEntity findLookedAtMob(ServerPlayer writer) {
+		//? if >=1.20 {
+		Level world = writer.level();
+		//?} else {
+		/*Level world = writer.getLevel();
+		*///?}
 
-		Vec3d start = writer.getCameraPosVec(1.0F);
-		Vec3d direction = writer.getRotationVec(1.0F);
-		Vec3d end = start.add(direction.multiply(MAX_TARGET_DISTANCE));
-		Box searchBox = writer.getBoundingBox().stretch(direction.multiply(MAX_TARGET_DISTANCE)).expand(1.0);
+		Vec3 start = writer.getEyePosition(1.0F);
+		Vec3 direction = writer.getViewVector(1.0F);
+		Vec3 end = start.add(direction.scale(MAX_TARGET_DISTANCE));
+		AABB searchBox = writer.getBoundingBox().expandTowards(direction.scale(MAX_TARGET_DISTANCE)).inflate(1.0);
 
-		Predicate<Entity> filter = entity -> entity instanceof LivingEntity living
+		Predicate<Entity> filter = entity -> entity instanceof LivingEntity
 				&& entity != writer
-				&& !(entity instanceof PlayerEntity)
-				&& living.isAlive()
+				&& !(entity instanceof Player)
+				&& ((LivingEntity) entity).isAlive()
 				&& !entity.isSpectator()
-				&& entity.canHit();
+				&& entity.isPickable();
 
-		EntityHitResult entityHit = ProjectileUtil.raycast(writer, start, end, searchBox, filter,
+		EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(writer, start, end, searchBox, filter,
 				MAX_TARGET_DISTANCE * MAX_TARGET_DISTANCE);
 		if (entityHit == null) {
 			return null;
 		}
 
-		BlockHitResult blockHit = world.raycast(new RaycastContext(start, entityHit.getPos(),
-				RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, writer));
+		BlockHitResult blockHit = world.clip(new ClipContext(start, entityHit.getLocation(),
+				ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, writer));
 		if (blockHit.getType() == HitResult.Type.BLOCK
-				&& start.squaredDistanceTo(blockHit.getPos()) < start.squaredDistanceTo(entityHit.getPos())) {
+				&& start.distanceToSqr(blockHit.getLocation()) < start.distanceToSqr(entityHit.getLocation())) {
 			return null;
 		}
 
 		return (LivingEntity) entityHit.getEntity();
 	}
 
-	private static ServerCommandSource silentCommandSource(MinecraftServer server) {
+	private static CommandSourceStack silentCommandSource(MinecraftServer server) {
 		// The console source reports that it cannot be silenced, so withSilent() alone
 		// leaves feedback broadcasts (and the op chat spam) enabled. Replace its output
 		// with a no-op first, then mark the resulting source silent.
-		return server.getCommandSource()
-				.withOutput(CommandOutput.DUMMY)
-				.withSilent();
+		//? if >=1.17 {
+		return server.createCommandSourceStack()
+				.withSource(CommandSource.NULL)
+				.withSuppressedOutput();
+		//?} else {
+		/*return server.createCommandSourceStack().withSuppressedOutput();
+		*///?}
 	}
 
-	private static void executeCommand(MinecraftServer server, ServerCommandSource source, String command) {
-		//? if >=1.21.10 {
-		/*server.getCommandManager().parseAndExecute(source, command);
-		*///?} else {
-		server.getCommandManager().executeWithPrefix(source, command);
-		//?}
+	private static void executeCommand(MinecraftServer server, CommandSourceStack source, String command) {
+		//? if >=1.19 {
+		server.getCommands().performPrefixedCommand(source, command);
+		//?} else {
+		/*server.getCommands().performCommand(source, command);
+		*///?}
 	}
 }
