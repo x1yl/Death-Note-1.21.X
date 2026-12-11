@@ -3,12 +3,27 @@ package dev.deathnote;
 
 import dev.deathnote.item.ModItemGroups;
 import dev.deathnote.item.ModItems;
-import dev.deathnote.item.custom.CustomBookEditScreen;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 //? if >=1.20.5 {
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+//?}
+
+//? if <1.20.5 {
+/*import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.minecraft.network.FriendlyByteBuf;
+*///?}
+
+//? if >=1.21.11 {
+/*import net.minecraft.resources.Identifier;
+*///?} else {
+import net.minecraft.resources.ResourceLocation;
 //?}
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
@@ -52,20 +67,20 @@ public class DeathNote implements ModInitializer {
 		ModItems.registerModItems();
 
 		//? if >=1.20.6 {
-		PayloadTypeRegistry.playC2S().register(CustomBookEditScreen.DeathNoteEffectPayload.ID, CustomBookEditScreen.DeathNoteEffectPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(DeathNoteEffectPayload.ID, DeathNoteEffectPayload.CODEC);
 
-		ServerPlayNetworking.registerGlobalReceiver(CustomBookEditScreen.DeathNoteEffectPayload.ID, (payload, context) -> {
+		ServerPlayNetworking.registerGlobalReceiver(DeathNoteEffectPayload.ID, (payload, context) -> {
 			onVictimWritten(payload.victimName(), context.player(), context.server());
 		});
 		//?} else if >=1.20.5 {
-		/*PayloadTypeRegistry.playC2S().register(CustomBookEditScreen.DeathNoteEffectPayload.ID, CustomBookEditScreen.DeathNoteEffectPayload.CODEC);
+		/*PayloadTypeRegistry.playC2S().register(DeathNoteEffectPayload.ID, DeathNoteEffectPayload.CODEC);
 
-		ServerPlayNetworking.registerGlobalReceiver(CustomBookEditScreen.DeathNoteEffectPayload.ID, (payload, context) -> {
+		ServerPlayNetworking.registerGlobalReceiver(DeathNoteEffectPayload.ID, (payload, context) -> {
 			ServerPlayer writer = context.player();
 			onVictimWritten(payload.victimName(), writer, writer.getServer());
 		});
 		*///?} else {
-		/*ServerPlayNetworking.registerGlobalReceiver(CustomBookEditScreen.CHANNEL_ID, (server, player, handler, buf, sender) -> {
+		/*ServerPlayNetworking.registerGlobalReceiver(CHANNEL_ID, (server, player, handler, buf, sender) -> {
 			onVictimWritten(buf.readUtf(32767), player, server);
 		});
 		*///?}
@@ -163,4 +178,36 @@ public class DeathNote implements ModInitializer {
 		/*server.getCommands().performCommand(source, command);
 		*///?}
 	}
+
+	// The payload types live here, not on the client-only book screen, so the
+	// dedicated server can load them without touching client classes.
+	//? if >=1.20.5 {
+	public record DeathNoteEffectPayload(String victimName) implements CustomPacketPayload {
+		//? if >=1.21.11 {
+		/*public static final CustomPacketPayload.Type<DeathNoteEffectPayload> ID = new CustomPacketPayload.Type<>(
+				Identifier.tryParse("deathnote:death_note_item"));
+		*///?} else {
+		public static final CustomPacketPayload.Type<DeathNoteEffectPayload> ID = new CustomPacketPayload.Type<>(
+				ResourceLocation.tryParse("deathnote:death_note_item"));
+		//?}
+		public static final StreamCodec<RegistryFriendlyByteBuf, DeathNoteEffectPayload> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, DeathNoteEffectPayload::victimName, DeathNoteEffectPayload::new);
+
+		@Override
+		public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+			return ID;
+		}
+
+		public static void send(String victimName) {
+			ClientPlayNetworking.send(new DeathNoteEffectPayload(victimName));
+		}
+	}
+	//?} else {
+	/*public static final ResourceLocation CHANNEL_ID = ResourceLocation.tryParse("deathnote:death_note_item");
+
+	public static void sendLegacy(String victimName) {
+		FriendlyByteBuf buf = PacketByteBufs.create();
+		buf.writeUtf(victimName);
+		ClientPlayNetworking.send(CHANNEL_ID, buf);
+	}
+	*///?}
 }

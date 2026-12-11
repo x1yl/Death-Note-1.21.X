@@ -1,9 +1,9 @@
 // CustomBookEditScreen.java
 package dev.deathnote.item.custom;
 
+import dev.deathnote.DeathNote;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -26,18 +26,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.GuiComponent;
 *///?} else {
 /*import net.minecraft.client.gui.GuiComponent;
-*///?}
-
-//? if >=1.20.5 {
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-//?}
-
-//? if <1.20.5 {
-/*import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.minecraft.network.FriendlyByteBuf;
 *///?}
 
 //? if >=1.21.11 {
@@ -166,36 +154,6 @@ public class CustomBookEditScreen extends BookEditScreen {
     }
     *///?}
 
-    //? if >=1.20.5 {
-    public record DeathNoteEffectPayload(String victimName) implements CustomPacketPayload {
-        //? if >=1.21.11 {
-        /*public static final CustomPacketPayload.Type<DeathNoteEffectPayload> ID = new CustomPacketPayload.Type<>(
-                Identifier.tryParse("deathnote:death_note_item"));
-        *///?} else {
-        public static final CustomPacketPayload.Type<DeathNoteEffectPayload> ID = new CustomPacketPayload.Type<>(
-                ResourceLocation.tryParse("deathnote:death_note_item"));
-        //?}
-        public static final StreamCodec<RegistryFriendlyByteBuf, DeathNoteEffectPayload> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, DeathNoteEffectPayload::victimName, DeathNoteEffectPayload::new);
-
-        @Override
-        public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
-            return ID;
-        }
-
-        public static void send(String victimName) {
-            ClientPlayNetworking.send(new DeathNoteEffectPayload(victimName));
-        }
-    }
-    //?} else {
-    /*public static final ResourceLocation CHANNEL_ID = ResourceLocation.tryParse("deathnote:death_note_item");
-
-    public static void sendLegacy(String victimName) {
-        FriendlyByteBuf buf = PacketByteBufs.create();
-        buf.writeUtf(victimName);
-        ClientPlayNetworking.send(CHANNEL_ID, buf);
-    }
-    *///?}
-
     @Override
     public void removed() {
         super.removed();
@@ -209,9 +167,9 @@ public class CustomBookEditScreen extends BookEditScreen {
                 String victimName = names[names.length - 1];
                 if (!victimName.isEmpty()) {
                     //? if >=1.20.5 {
-                    DeathNoteEffectPayload.send(victimName);
+                    DeathNote.DeathNoteEffectPayload.send(victimName);
                     //?} else {
-                    /*sendLegacy(victimName);
+                    /*DeathNote.sendLegacy(victimName);
                     *///?}
                 }
             }

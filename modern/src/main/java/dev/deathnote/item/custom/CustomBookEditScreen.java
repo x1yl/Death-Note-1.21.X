@@ -1,9 +1,9 @@
 // CustomBookEditScreen.java
 package dev.deathnote.item.custom;
 
+import dev.deathnote.DeathNote;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
 
@@ -13,10 +13,6 @@ import net.minecraft.client.gui.screens.inventory.BookEditScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 //?}
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -92,21 +88,6 @@ public class CustomBookEditScreen extends BookEditScreen {
         }
     }
 
-    public record DeathNoteEffectPayload(String victimName) implements CustomPacketPayload {
-        public static final CustomPacketPayload.Type<DeathNoteEffectPayload> ID = new CustomPacketPayload.Type<>(
-                Identifier.tryParse("deathnote:death_note_item"));
-        public static final StreamCodec<RegistryFriendlyByteBuf, DeathNoteEffectPayload> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, DeathNoteEffectPayload::victimName, DeathNoteEffectPayload::new);
-
-        @Override
-        public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
-            return ID;
-        }
-
-        public static void send(String victimName) {
-            ClientPlayNetworking.send(new DeathNoteEffectPayload(victimName));
-        }
-    }
-
     @Override
     public void removed() {
         super.removed();
@@ -119,7 +100,7 @@ public class CustomBookEditScreen extends BookEditScreen {
                 String[] names = lastLine.split("\\s+");
                 String victimName = names[names.length - 1];
                 if (!victimName.isEmpty()) {
-                    DeathNoteEffectPayload.send(victimName);
+                    DeathNote.DeathNoteEffectPayload.send(victimName);
                 }
             }
         } catch (Exception e) {

@@ -3,10 +3,15 @@ package dev.deathnote;
 
 import dev.deathnote.item.ModItemGroups;
 import dev.deathnote.item.ModItems;
-import dev.deathnote.item.custom.CustomBookEditScreen;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
@@ -39,9 +44,9 @@ public class DeathNote implements ModInitializer {
 		ModItemGroups.registerItemGroups();
 		ModItems.registerModItems();
 
-		PayloadTypeRegistry.serverboundPlay().register(CustomBookEditScreen.DeathNoteEffectPayload.ID, CustomBookEditScreen.DeathNoteEffectPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(DeathNoteEffectPayload.ID, DeathNoteEffectPayload.CODEC);
 
-		ServerPlayNetworking.registerGlobalReceiver(CustomBookEditScreen.DeathNoteEffectPayload.ID, (payload, context) -> {
+		ServerPlayNetworking.registerGlobalReceiver(DeathNoteEffectPayload.ID, (payload, context) -> {
 			String victimName = payload.victimName();
 			ServerPlayer writer = context.player();
 			MinecraftServer server = context.server();
@@ -124,5 +129,22 @@ public class DeathNote implements ModInitializer {
 
 	private static void executeCommand(MinecraftServer server, CommandSourceStack source, String command) {
 		server.getCommands().performPrefixedCommand(source, command);
+	}
+
+	// The payload type lives here, not on the client-only book screen, so the
+	// dedicated server can load it without touching client classes.
+	public record DeathNoteEffectPayload(String victimName) implements CustomPacketPayload {
+		public static final CustomPacketPayload.Type<DeathNoteEffectPayload> ID = new CustomPacketPayload.Type<>(
+				Identifier.tryParse("deathnote:death_note_item"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, DeathNoteEffectPayload> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, DeathNoteEffectPayload::victimName, DeathNoteEffectPayload::new);
+
+		@Override
+		public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+			return ID;
+		}
+
+		public static void send(String victimName) {
+			ClientPlayNetworking.send(new DeathNoteEffectPayload(victimName));
+		}
 	}
 }
