@@ -56,6 +56,15 @@ dependencies {
 	ploceus.dependOsl(nodeProperty('osl_version'))
 }
 
+loom {
+	runs {
+		client {
+			// Old LWJGL calls System.load; silence Java 25's restricted-method warning.
+			vmArgs '--enable-native-access=ALL-UNNAMED'
+		}
+	}
+}
+
 processResources {
 	def mcCompat = nodeProperty('mc_compat')
 	def loaderVersion = nodeProperty('loader_version')
