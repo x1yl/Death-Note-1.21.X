@@ -49,18 +49,20 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/build.gradle', '**/settings.gradle', '**/gradle.properties', '**/*.toml') }}
+          key: gradle-${{ runner.os }}-${{ matrix.dir }}-${{ hashFiles('**/build.gradle', '**/settings.gradle', '**/gradle.properties', '**/*.toml') }}
           restore-keys: |
-            gradle-${{ runner.os }}-
+            gradle-${{ runner.os }}-${{ matrix.dir }}-
       - name: build ${{ matrix.version }}
         working-directory: ${{ matrix.dir }}
         shell: bash
         run: |
           ok=0
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4; do
             if ./gradlew :${{ matrix.version }}:build; then ok=1; break; fi
-            echo "build attempt $attempt failed; retrying with backoff"
-            sleep $((attempt * 30))
+            if [ "$attempt" -lt 4 ]; then
+              echo "build attempt $attempt failed; retrying with backoff"
+              sleep $((attempt * 60))
+            fi
           done
           if [ "$ok" != 1 ]; then exit 1; fi
       - name: smoke test ${{ matrix.version }}
