@@ -10,8 +10,23 @@ param(
 
 $ErrorActionPreference = 'Continue'
 $root = Split-Path $PSScriptRoot -Parent
-if (-not $env:JAVA_HOME -and (Test-Path 'C:\Program Files\Android\Android Studio\jbr')) {
-    $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+if (-not $env:JAVA_HOME) {
+    foreach ($base in @('C:\Program Files\Android\Android Studio\jbr', 'C:\Program Files\Eclipse Adoptium', 'C:\Program Files\Java')) {
+        if (-not (Test-Path $base)) { continue }
+        $java = Get-ChildItem $base -Recurse -Filter 'java.exe' -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -like '*\bin\java.exe' } |
+            Sort-Object FullName | Select-Object -First 1
+        if ($java) {
+            $env:JAVA_HOME = Split-Path (Split-Path $java.FullName -Parent) -Parent
+            break
+        }
+    }
+}
+if (-not $env:JAVA_HOME) {
+    Write-Host 'JAVA_HOME is not set and no JDK was found under Android Studio, Eclipse Adoptium, or Program Files\Java.'
+    Write-Host 'Install a JDK 25+ or set JAVA_HOME manually, e.g.:'
+    Write-Host "  `$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'"
+    exit 1
 }
 
 $builds = @(

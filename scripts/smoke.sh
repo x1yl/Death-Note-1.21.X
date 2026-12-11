@@ -6,6 +6,20 @@
 #   scripts/smoke.sh 1.12.2 legacy
 set -u
 
+if [ -z "${JAVA_HOME:-}" ]; then
+    for d in /usr/lib/jvm/*25* /usr/lib/jvm/* /opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home /opt/java/openjdk; do
+        if [ -x "${d}/bin/java" ]; then
+            JAVA_HOME="${d}"
+            export JAVA_HOME
+            break
+        fi
+    done
+fi
+if ! command -v java >/dev/null 2>&1 && [ -z "${JAVA_HOME:-}" ]; then
+    echo "JAVA_HOME is not set and no java found on PATH. Install a JDK 25+ or set JAVA_HOME." >&2
+    exit 1
+fi
+
 version="${1:?usage: smoke.sh <version> [build-dir]}"
 dir="${2:-.}"
 cd "${dir}" || exit 1
