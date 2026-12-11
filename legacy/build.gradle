@@ -1,7 +1,7 @@
 plugins {
-	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
-	id 'legacy-looming' version "${loom_version}"
 	id 'maven-publish'
+	id 'fabric-loom' version "${loom_version}"
+	id 'ploceus' version "${loom_version}"
 }
 
 // Stonecutter runs this script once per registered Minecraft version.
@@ -34,11 +34,22 @@ def nodeProperty = { String key ->
 
 dependencies {
 	minecraft "com.mojang:minecraft:${nodeProperty('minecraft_version')}"
-	mappings legacy.yarn(nodeProperty('minecraft_version'), nodeProperty('yarn_build').toInteger())
 	modImplementation "net.fabricmc:fabric-loader:${nodeProperty('loader_version')}"
 
-	// Legacy Fabric API provides hooks for events, item registration, and more.
-	modImplementation "net.legacyfabric.legacy-fabric-api:legacy-fabric-api:${nodeProperty('fabric_version')}"
+	// The raven/sparrow/nests patch layers are only published for some
+	// versions; "none" in the matrix skips that layer for the node.
+	if (nodeProperty('raven_build') != 'none') {
+		exceptions ploceus.raven(nodeProperty('raven_build'))
+	}
+	if (nodeProperty('sparrow_build') != 'none') {
+		signatures ploceus.sparrow(nodeProperty('sparrow_build'))
+	}
+	if (nodeProperty('nests_build') != 'none') {
+		nests ploceus.nests(nodeProperty('nests_build'))
+	}
+	mappings ploceus.featherMappings(nodeProperty('feather_build'))
+
+	ploceus.dependOsl(nodeProperty('osl_version'))
 }
 
 processResources {
@@ -68,28 +79,23 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-	// javac 8 understands neither --release nor newer language features; the
-	// java {} compatibility below already selects -source/-target for it.
-	it.options.encoding = "UTF-8"
+	it.options.encoding = 'UTF-8'
+	it.options.release = 8
 }
 
 java {
-	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-	// if it is present.
+	// Still required by IDEs such as Eclipse and Visual Studio Code
+	sourceCompatibility = JavaVersion.VERSION_1_8
+	targetCompatibility = JavaVersion.VERSION_1_8
+
+	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task if it is present.
 	// If you remove this line, sources will not be generated.
 	withSourcesJar()
-
-	sourceCompatibility = JavaVersion.toVersion(nodeProperty('java_version'))
-	targetCompatibility = JavaVersion.toVersion(nodeProperty('java_version'))
-
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(nodeProperty('java_version').toInteger())
-	}
 }
 
 jar {
 	from(rootProject.file("LICENSE")) {
-		rename { "${it}_${project.base.archivesName.get()}" }
+		rename { "${it}_${base.archivesName.get()}" }
 	}
 }
 

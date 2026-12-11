@@ -1,10 +1,10 @@
 package dev.deathnote;
 
-import net.fabricmc.api.ClientModInitializer;
+import net.ornithemc.osl.entrypoints.api.client.ClientModInitializer;
 
 public class DeathNoteClient implements ClientModInitializer {
     @Override
-    public void onInitializeClient() {
+    public void initClient() {
 
     }
 }

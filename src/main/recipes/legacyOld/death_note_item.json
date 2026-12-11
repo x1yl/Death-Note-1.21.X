@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": {
+      "item": "minecraft:writable_book"
+    },
+    "@": {
+      "item": "minecraft:diamond"
+    },
+    "!": {
+      "item": "minecraft:wither_skeleton_skull"
+    },
+    "a": {
+      "item": "minecraft:apple"
+    },
+    "t": {
+      "item": "minecraft:golden_apple"
+    },
+    "n": {
+      "item": "minecraft:nether_star"
+    }
+  },
+  "pattern": [
+    "@!@",
+    "a#a",
+    "tnt"
+  ],
+  "result": {
+    "count": 1,
+    "item": "deathnote:death_note_item"
+  }
+}

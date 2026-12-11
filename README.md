@@ -24,11 +24,13 @@ A Fabric Minecraft mod for Minecraft 1.8 through 26.4 that adds a few new items 
 
 ## Compiling the mod yourself
 
-This project uses [Stonecutter](https://stonecutter.kikugie.dev/) to build for Minecraft 1.8 through 26.4. Yarn mappings ended at 1.21.11 (Mojang stopped obfuscating the game from 26.1 on), and Loom's remapping plugin does not apply to the unobfuscated releases, while versions before 1.14 need Legacy Fabric's tooling, so the project is split into three builds:
+This project uses [Stonecutter](https://stonecutter.kikugie.dev/) to build for Minecraft 1.8 through 26.4. Yarn mappings ended at 1.21.11 (Mojang stopped obfuscating the game from 26.1 on), and Loom's remapping plugin does not apply to the unobfuscated releases, while versions before 1.14.4 need Ornithe's tooling, so the project is split into three builds:
 
 - The repository root builds 1.14.4 – 1.21.11 with `fabric-loom-remap` and Mojang mappings.
 - [`modern/`](modern/) builds 26.1 – 26.4 with `fabric-loom` against the unobfuscated game jars. It has its own sources (the 26.x client render API differs) but shares the recipes in `src/main/recipes/`.
-- [`legacy/`](legacy/) builds 1.8 – 1.12.2 with Legacy Fabric (Legacy Looming + Legacy Yarn + Legacy Fabric API). It has its own sources in 1.12-era names and shares the recipes in `src/main/recipes/`.
+- [`legacy/`](legacy/) builds 1.8 – 1.14.3 with [Ornithe Gen2](https://ornithemc.net/) (Ploceus + Feather mappings + Ornithe Standard Libraries). It has its own sources in Feather names and shares the recipes in `src/main/recipes/`.
+
+Together the three builds cover every Minecraft release from 1.8 to 26.4.
 
 All version definitions (including which Minecraft releases each build targets) live in `stonecutter.properties.toml` — there is no per-version `gradle.properties` folder to maintain. The other matrices live in `modern/stonecutter.properties.toml` and `legacy/stonecutter.properties.toml`.
 
@@ -49,7 +51,7 @@ All version definitions (including which Minecraft releases each build targets) 
 3. **Ensure You Have Required Tools Installed**  
    Make sure you have the following installed:
 
-   - [Java Development Kit (JDK) 25](https://adoptium.net/) — required to run Gradle and Stonecutter. Each build compiles with the Java version its Minecraft releases run on (provisioned automatically): 8 for the Legacy Fabric build, 16–21 for the root build, 25 for 26.x.
+   - [Java Development Kit (JDK) 25](https://adoptium.net/) — required to run Gradle and Stonecutter. Each build compiles with the Java version its Minecraft releases run on (provisioned automatically): 8 for the Ornithe build, 16–21 for the root build, 25 for 26.x.
    - [Gradle](https://gradle.org/install/) (optional, as the wrapper is included)
 
 4. **Build the Mod**  
@@ -74,7 +76,7 @@ All version definitions (including which Minecraft releases each build targets) 
    ./gradlew buildAll
    ```
 
-   For the Legacy Fabric releases (1.8 – 1.12.2), build inside `legacy/`:
+   For the Ornithe releases (1.8 – 1.14.3), build inside `legacy/`:
 
    ```bash
    cd legacy
@@ -112,16 +114,17 @@ All version definitions (including which Minecraft releases each build targets) 
    | `26.2` | 26.2 |
    | `26.1` | 26.1 – 26.1.2 |
 
-   | Legacy Fabric build node (`legacy/`) | Works on Minecraft |
+   | Ornithe build node (`legacy/`) | Works on Minecraft |
    | --- | --- |
-   | `1.12.2` | 1.12.2 |
-   | `1.11.2` | 1.11.2 |
-   | `1.10.2` | 1.10.2 |
-   | `1.9.4` | 1.9.4 |
-   | `1.8.9` | 1.8.9 |
-   | `1.8` | 1.8 |
+   | `1.14.3`, `1.14.2`, `1.14.1`, `1.14` | each exact version |
+   | `1.13.2`, `1.13.1`, `1.13` | each exact version |
+   | `1.12.2`, `1.12.1`, `1.12` | each exact version |
+   | `1.11.2`, `1.11.1`, `1.11` | each exact version |
+   | `1.10.2`, `1.10.1`, `1.10` | each exact version |
+   | `1.9.4`, `1.9.3`, `1.9.2`, `1.9.1`, `1.9` | each exact version |
+   | `1.8.9`, `1.8.8`, `1.8.7`, `1.8.6`, `1.8.3`, `1.8.2`, `1.8.1`, `1.8` | each exact version |
 
-   The Legacy Fabric build needs [Legacy Fabric Loader](https://legacyfabric.net/) instead of upstream Fabric Loader. Releases with no Legacy Yarn or Legacy Fabric API build — 1.8.8, 1.9 – 1.9.3, 1.10 – 1.10.1, 1.11 – 1.11.1, 1.12 – 1.12.1, 1.13.2 and 1.14 – 1.14.3 — are not supported. On Legacy Fabric versions the items sit in the vanilla Misc creative tab and the book uses the vanilla screen.
+   The Ornithe build needs the [Ornithe loader](https://ornithemc.net/download) instead of upstream Fabric Loader (install via the Ornithe installer), plus Ornithe Standard Libraries at runtime. On Ornithe versions the items sit in the vanilla Misc creative tab and the book uses the vanilla screen.
 
    To add or split a version, edit the matching `stonecutter.properties.toml`: add a `[[versions]]` block with `minecraft_version` plus its `mc_compat` / `recipe_folder` / `recipe_format` / loader / Fabric API entries. The Minecraft version doubles as the node name.
 
@@ -146,7 +149,7 @@ All version definitions (including which Minecraft releases each build targets) 
    ./gradlew :1.21.1:runClient
    ```
 
-   Replace `1.21.1` with any build node from the tables above (for 26.x nodes run the same command inside `modern/`, for Legacy Fabric nodes inside `legacy/`). This will start a Minecraft client with your mod preloaded for testing.
+   Replace `1.21.1` with any build node from the tables above (for 26.x nodes run the same command inside `modern/`, for Ornithe nodes inside `legacy/`). This will start a Minecraft client with your mod preloaded for testing.
 
 ## How It Works
 

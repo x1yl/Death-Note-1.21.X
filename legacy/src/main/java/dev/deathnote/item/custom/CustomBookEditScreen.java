@@ -1,13 +1,22 @@
 package dev.deathnote.item.custom;
 
+import dev.deathnote.DeathNote;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.legacyfabric.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.legacyfabric.fabric.api.networking.v1.PacketByteBufs;
-import net.minecraft.client.gui.screen.ingame.BookEditScreen;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.client.gui.screen.inventory.BookEditScreen;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.PacketByteBuf;
+
+//? if >=1.9 {
+import net.minecraft.world.InteractionHand;
+//?}
+
+//? if >=1.13 {
+/*import net.minecraft.text.Text;
+*///?}
+import net.ornithemc.osl.networking.api.PacketBuffer;
+import net.ornithemc.osl.networking.api.PacketBuffers;
+import net.ornithemc.osl.networking.api.client.ClientPlayNetworking;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -36,25 +45,51 @@ public class CustomBookEditScreen extends BookEditScreen {
         pagesField = tempField;
     }
 
-    public CustomBookEditScreen(PlayerEntity player, ItemStack book) {
+    //? if >=1.14 {
+    /*public CustomBookEditScreen(PlayerEntity player, ItemStack book, InteractionHand hand) {
+        super(player, book, hand);
+    }
+    *///?} else if >=1.13.1 {
+    /*public CustomBookEditScreen(PlayerEntity player, ItemStack book, InteractionHand hand) {
+        super(player, book, true, hand);
+    }
+    *///?} else if >=1.9 {
+    public CustomBookEditScreen(PlayerEntity player, ItemStack book, InteractionHand hand) {
         super(player, book, true);
     }
+    //?} else {
+    /*public CustomBookEditScreen(PlayerEntity player, ItemStack book) {
+        super(player, book, true);
+    }
+    *///?}
 
     @Override
     public void removed() {
         super.removed();
 
         try {
+            //? if >=1.14 {
+            /*@SuppressWarnings("unchecked")
+            List<String> bookText = (List<String>) pagesField.get(this);
+            if (!bookText.isEmpty()) {
+                String lastLine = bookText.get(bookText.size() - 1).trim();
+            *///?} else if >=1.13 {
+            /*@SuppressWarnings("unchecked")
+            List<Text> bookText = (List<Text>) pagesField.get(this);
+            if (!bookText.isEmpty()) {
+                String lastLine = bookText.get(bookText.size() - 1).getString().trim();
+            *///?} else {
             @SuppressWarnings("unchecked")
             List<String> bookText = (List<String>) pagesField.get(this);
             if (!bookText.isEmpty()) {
                 String lastLine = bookText.get(bookText.size() - 1).trim();
+            //?}
                 String[] names = lastLine.split("\\s+");
                 String victimName = names[names.length - 1];
                 if (!victimName.isEmpty()) {
-                    PacketByteBuf buf = PacketByteBufs.create();
+                    PacketBuffer buf = PacketBuffers.make();
                     buf.writeString(victimName);
-                    ClientPlayNetworking.send("deathnote:death_note_item", buf);
+                    ClientPlayNetworking.send(DeathNote.CHANNEL, buf);
                 }
             }
         } catch (Exception e) {
