@@ -31,8 +31,8 @@
 	"depends": {
 		"fabricloader": ">=${loader}",
 		"minecraft": "${minecraft}",
-		"java": ">=${java}",
-		"fabric-api": "*"
+${javaLine}
+		"${apiDep}": "*"
 	},
 	"suggests": {
 		"another-mod": "*"

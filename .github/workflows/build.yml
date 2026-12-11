@@ -43,6 +43,15 @@ jobs:
       - name: make gradle wrapper executable
         working-directory: ${{ matrix.dir }}
         run: chmod +x ./gradlew
+      - name: cache gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/build.gradle', '**/settings.gradle', '**/gradle.properties', '**/*.toml') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
       - name: build ${{ matrix.version }}
         working-directory: ${{ matrix.dir }}
         shell: bash
@@ -50,8 +59,8 @@ jobs:
           ok=0
           for attempt in 1 2 3; do
             if ./gradlew :${{ matrix.version }}:build; then ok=1; break; fi
-            echo "build attempt $attempt failed; retrying in 20s"
-            sleep 20
+            echo "build attempt $attempt failed; retrying with backoff"
+            sleep $((attempt * 30))
           done
           if [ "$ok" != 1 ]; then exit 1; fi
       - name: smoke test ${{ matrix.version }}

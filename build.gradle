@@ -58,6 +58,9 @@ processResources {
 	def recipeFormat = nodeProperty('recipe_format')
 	def recipeFolder = nodeProperty('recipe_folder')
 	def javaVersion = nodeProperty('java_version')
+	def apiDep = nodeProperty('api_dep')
+	// Very old loaders have no "java" virtual mod; those nodes omit the dep.
+	def javaLine = nodeProperty('java_dep') == 'none' ? '' : "\"java\": \">=${javaVersion}\","
 
 	inputs.property "version", project.version
 	inputs.property "minecraft", mcCompat
@@ -65,6 +68,8 @@ processResources {
 	inputs.property "recipeFormat", recipeFormat
 	inputs.property "recipeFolder", recipeFolder
 	inputs.property "java", javaVersion
+	inputs.property "apiDep", apiDep
+	inputs.property "javaLine", javaLine
 
 	from(rootProject.file("src/main/recipes/${recipeFormat}")) {
 		into "data/deathnote/${recipeFolder}"
@@ -75,7 +80,9 @@ processResources {
 			version: project.version,
 			minecraft: mcCompat,
 			loader: loaderVersion,
-			java: javaVersion
+			java: javaVersion,
+			apiDep: apiDep,
+			javaLine: javaLine
 		)
 	}
 }
