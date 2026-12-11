@@ -52,7 +52,11 @@ public class ModItems {
         //? if <1.13 {
         item.setKey("deathnote." + name);
         //?}
+        //? if <1.9 {
+        /*Item.REGISTRY.register(id, new Identifier("deathnote:" + name), item);
+        *///?} else {
         Item.REGISTRY.register(id, new Identifier("deathnote", name), item);
+        //?}
         //?}
         return item;
     }
