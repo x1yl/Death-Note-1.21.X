@@ -13,12 +13,16 @@ jobs:
         uses: gradle/actions/wrapper-validation@v4
       - name: read version matrix
         id: read
-        run: |
+        run: |-
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, tomllib
-          with open("stonecutter.properties.toml", "rb") as f:
-              matrix = tomllib.load(f)
-          print("list=" + json.dumps([node["minecraft_version"] for node in matrix["versions"]]))
+          entries = []
+          for directory, toml in [(".", "stonecutter.properties.toml"), ("modern", "modern/stonecutter.properties.toml"), ("legacy", "legacy/stonecutter.properties.toml")]:
+              with open(toml, "rb") as f:
+                  matrix = tomllib.load(f)
+              for node in matrix["versions"]:
+                  entries.append({"version": node["minecraft_version"], "dir": directory})
+          print("list=" + json.dumps(entries))
           PY
 
   build:
@@ -27,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ${{ fromJson(needs.versions.outputs.list) }}
+        include: ${{ fromJson(needs.versions.outputs.list) }}
     steps:
       - name: checkout repository
         uses: actions/checkout@v4
@@ -37,14 +41,16 @@ jobs:
           java-version: '25'
           distribution: 'microsoft'
       - name: make gradle wrapper executable
+        working-directory: ${{ matrix.dir }}
         run: chmod +x ./gradlew
       - name: build ${{ matrix.version }}
+        working-directory: ${{ matrix.dir }}
         run: ./gradlew :${{ matrix.version }}:build
       - name: upload ${{ matrix.version }}
         uses: actions/upload-artifact@v4
         with:
           name: deathnote-${{ matrix.version }}
           path: |
-            versions/${{ matrix.version }}/build/libs/*.jar
-            !versions/${{ matrix.version }}/build/libs/*-sources.jar
+            ${{ matrix.dir }}/versions/${{ matrix.version }}/build/libs/*.jar
+            !${{ matrix.dir }}/versions/${{ matrix.version }}/build/libs/*-sources.jar
           if-no-files-found: error
