@@ -30,7 +30,7 @@ This project uses [Stonecutter](https://stonecutter.kikugie.dev/) to build for M
 - [`modern/`](modern/) builds 26.1 – 26.4 with `fabric-loom` against the unobfuscated game jars. It has its own sources (the 26.x client render API differs) but shares the recipes in `src/main/recipes/`.
 - [`legacy/`](legacy/) builds 1.8 – 1.14.3 with [Ornithe Gen2](https://ornithemc.net/) (Ploceus + Feather mappings + Ornithe Standard Libraries). It has its own sources in Feather names and shares the recipes in `src/main/recipes/`.
 
-Together the three builds cover every Minecraft release from 1.8 to 26.4, except 1.16–1.16.1, which no Fabric API build accepts.
+Together the three builds cover every Minecraft release from 1.8 to 26.4.
 
 All version definitions (including which Minecraft releases each build targets) live in `stonecutter.properties.toml` — there is no per-version `gradle.properties` folder to maintain. The other matrices live in `modern/stonecutter.properties.toml` and `legacy/stonecutter.properties.toml`.
 
@@ -103,6 +103,8 @@ All version definitions (including which Minecraft releases each build targets) 
    | `1.18.2` | 1.18 – 1.18.2 |
    | `1.17.1` | 1.17 – 1.17.1 |
    | `1.16.5` | 1.16.2 – 1.16.5 |
+   | `1.16.1` | 1.16.1 |
+   | `1.16` | 1.16 |
    | `1.15.2` | 1.15 – 1.15.2 |
    | `1.14.4` | 1.14.4 |
 

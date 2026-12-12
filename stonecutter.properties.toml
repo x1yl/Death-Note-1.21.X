@@ -162,6 +162,28 @@ api_dep = "fabric"
 java_dep = "yes"
 
 [[versions]]
+minecraft_version = "1.16.1"
+mc_compat = "1.16.1"
+recipe_folder = "recipes"
+recipe_format = "legacyItem"
+loader_version = "0.11.7"
+fabric_version = "0.18.0+build.387-1.16.1"
+java_version = "8"
+api_dep = "fabric"
+java_dep = "yes"
+
+[[versions]]
+minecraft_version = "1.16"
+mc_compat = "1.16"
+recipe_folder = "recipes"
+recipe_format = "legacyItem"
+loader_version = "0.11.7"
+fabric_version = "0.14.0+build.371-1.16"
+java_version = "8"
+api_dep = "fabric"
+java_dep = "yes"
+
+[[versions]]
 minecraft_version = "1.15.2"
 mc_compat = ">=1.15 <1.16"
 recipe_folder = "recipes"

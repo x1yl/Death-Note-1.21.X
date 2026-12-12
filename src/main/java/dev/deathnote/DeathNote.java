@@ -4,8 +4,14 @@ package dev.deathnote;
 import dev.deathnote.item.ModItemGroups;
 import dev.deathnote.item.ModItems;
 import net.fabricmc.api.ModInitializer;
+//? if >=1.16.2 || <1.16 {
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+//?} else {
+/*import io.netty.buffer.Unpooled;
+import net.fabricmc.fabric.api.network.ClientSidePacketRegistry;
+import net.fabricmc.fabric.api.network.ServerSidePacketRegistry;
+*///?}
 
 //? if >=1.20.5 {
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -16,8 +22,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 //?}
 
 //? if <1.20.5 {
+/*import net.minecraft.network.FriendlyByteBuf;
+*///?}
+
+//? if >=1.16.2 && <1.20.5 || <1.16 {
 /*import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.minecraft.network.FriendlyByteBuf;
 *///?}
 
 //? if >=1.21.11 {
@@ -79,9 +88,14 @@ public class DeathNote implements ModInitializer {
 			ServerPlayer writer = context.player();
 			onVictimWritten(payload.victimName(), writer, writer.getServer());
 		});
-		*///?} else {
+		*///?} else if >=1.16.2 || <1.16 {
 		/*ServerPlayNetworking.registerGlobalReceiver(CHANNEL_ID, (server, player, handler, buf, sender) -> {
 			onVictimWritten(buf.readUtf(32767), player, server);
+		});
+		*///?} else {
+		/*ServerSidePacketRegistry.INSTANCE.register(CHANNEL_ID, (ctx, buf) -> {
+			ServerPlayer player = (ServerPlayer) ctx.getPlayer();
+			onVictimWritten(buf.readUtf(32767), player, player.getServer());
 		});
 		*///?}
 	}
@@ -201,13 +215,21 @@ public class DeathNote implements ModInitializer {
 			ClientPlayNetworking.send(new DeathNoteEffectPayload(victimName));
 		}
 	}
-	//?} else {
+	//?} else if >=1.16.2 || <1.16 {
 	/*public static final ResourceLocation CHANNEL_ID = ResourceLocation.tryParse("deathnote:death_note_item");
 
 	public static void sendLegacy(String victimName) {
 		FriendlyByteBuf buf = PacketByteBufs.create();
 		buf.writeUtf(victimName);
 		ClientPlayNetworking.send(CHANNEL_ID, buf);
+	}
+	*///?} else {
+	/*public static final ResourceLocation CHANNEL_ID = ResourceLocation.tryParse("deathnote:death_note_item");
+
+	public static void sendLegacy(String victimName) {
+		FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+		buf.writeUtf(victimName);
+		ClientSidePacketRegistry.INSTANCE.sendToServer(CHANNEL_ID, buf);
 	}
 	*///?}
 }
