@@ -82,6 +82,19 @@ processResources {
 		into "${recipeFolder}"
 	}
 
+	// Ship only the era-appropriate language file: pre-1.13 uses the
+	// .lang format with ".name"-suffixed keys, 1.13+ uses JSON with
+	// plain keys. Both files in one jar would merge into one table
+	// and break name resolution on the older versions.
+	def versionParts = nodeProperty('minecraft_version').tokenize('.')
+	def preFlattening = versionParts[0].toInteger() == 1 && versionParts[1].toInteger() < 13
+	inputs.property "preFlattening", preFlattening
+	if (preFlattening) {
+		exclude '**/assets/deathnote/lang/en_us.json'
+	} else {
+		exclude '**/assets/deathnote/lang/en_us.lang'
+	}
+
 	filesMatching("fabric.mod.json") {
 		expand(
 			version: project.version,

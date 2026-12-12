@@ -32,8 +32,10 @@ public class DeathNote implements ModInitializer {
 
 		ChannelRegistry.register(CHANNEL, false, true);
 		ServerPlayNetworking.registerListener(CHANNEL, (ctx, buf) -> {
-			String victimName = buf.readString(32767);
+			// Must come first: off the main thread this throws and OSL
+			// re-runs the handler later with the same (unread) buffer.
 			ctx.ensureOnMainThread();
+			String victimName = buf.readString(32767);
 			onVictimWritten(victimName, ctx.player(), ctx.server());
 		});
 	}

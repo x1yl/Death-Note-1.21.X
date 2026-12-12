@@ -18,6 +18,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.List;
 
 @Environment(EnvType.CLIENT)
@@ -58,10 +59,69 @@ public class CustomBookEditScreen extends BookEditScreen {
         }
     }
 
-    // The pages list is found by value rather than by name or position: field
-    // names and order differ between the dev (named) and production
-    // (intermediary) runtimes, and not every List field holds page text.
+    // The written pages live in several places depending on the version:
+    // the raw NBT page list, the current page accessor, or the wrapped
+    // display lines. Field and method shapes differ between versions (and
+    // between the dev and production runtimes), so everything is found by
+    // reflection and tried in order of how complete the text is.
     private String extractVictimName() throws Exception {
+        String text = readPagesNbt();
+        if (text == null) {
+            text = readCurrentPageContent();
+        }
+        if (text == null) {
+            text = readDisplayLines();
+        }
+        if (text == null) {
+            return null;
+        }
+        String trimmed = text.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        String[] names = trimmed.split("\\s+");
+        return names[names.length - 1];
+    }
+
+    private String readPagesNbt() throws Exception {
+        for (Field field : BookEditScreen.class.getDeclaredFields()) {
+            if (!field.getType().getSimpleName().contains("NbtList")) {
+                continue;
+            }
+            field.setAccessible(true);
+            Object nbtList = field.get(this);
+            if (nbtList == null) {
+                continue;
+            }
+            List<?> pages = asList(nbtList);
+            if (pages == null) {
+                continue;
+            }
+            for (int i = pages.size() - 1; i >= 0; i--) {
+                String page = nbtStringValue(pages.get(i));
+                if (page != null && !page.trim().isEmpty()) {
+                    return page;
+                }
+            }
+        }
+        return null;
+    }
+
+    private String readCurrentPageContent() throws Exception {
+        try {
+            Method method = BookEditScreen.class.getDeclaredMethod("getCurrentPageContent");
+            method.setAccessible(true);
+            Object result = method.invoke(this);
+            if (result instanceof String && !((String) result).trim().isEmpty()) {
+                return (String) result;
+            }
+        } catch (NoSuchMethodException ignored) {
+            // Older/newer shapes may not expose this accessor.
+        }
+        return null;
+    }
+
+    private String readDisplayLines() throws Exception {
         for (Field field : BookEditScreen.class.getDeclaredFields()) {
             if (field.getType() != List.class) {
                 continue;
@@ -72,21 +132,55 @@ public class CustomBookEditScreen extends BookEditScreen {
                 continue;
             }
             List<?> pages = (List<?>) value;
-            if (pages.isEmpty()) {
-                continue;
+            for (int i = pages.size() - 1; i >= 0; i--) {
+                Object element = pages.get(i);
+                String line = null;
+                if (element instanceof String) {
+                    line = (String) element;
+                } else if (element instanceof Text) {
+                    line = ((Text) element).getString();
+                }
+                if (line != null && !line.trim().isEmpty()) {
+                    return line;
+                }
             }
-            Object last = pages.get(pages.size() - 1);
-            if (!(last instanceof String) && !(last instanceof Text)) {
-                continue;
-            }
-            String lastLine = last instanceof Text ? ((Text) last).getString() : (String) last;
-            String trimmed = lastLine.trim();
-            if (trimmed.isEmpty()) {
-                continue;
-            }
-            String[] names = trimmed.split("\\s+");
-            return names[names.length - 1];
         }
         return null;
+    }
+
+    private static List<?> asList(Object value) throws Exception {
+        if (value instanceof List) {
+            return (List<?>) value;
+        }
+        try {
+            Field elements = value.getClass().getDeclaredField("elements");
+            elements.setAccessible(true);
+            Object inner = elements.get(value);
+            return inner instanceof List ? (List<?>) inner : null;
+        } catch (NoSuchFieldException ignored) {
+            return null;
+        }
+    }
+
+    private static String nbtStringValue(Object element) throws Exception {
+        if (element == null) {
+            return null;
+        }
+        for (String methodName : new String[]{"asString", "getString"}) {
+            try {
+                Method method = element.getClass().getMethod(methodName);
+                Object result = method.invoke(element);
+                if (result instanceof String) {
+                    return (String) result;
+                }
+            } catch (NoSuchMethodException ignored) {
+                // Try the next accessor shape.
+            }
+        }
+        String text = element.toString();
+        if (text.length() >= 2 && text.startsWith("\"") && text.endsWith("\"")) {
+            text = text.substring(1, text.length() - 1);
+        }
+        return text;
     }
 }
