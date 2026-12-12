@@ -61,6 +61,11 @@ loom {
 		client {
 			// Old LWJGL calls System.load; silence Java 25's restricted-method warning.
 			vmArgs '--enable-native-access=ALL-UNNAMED'
+			// Minecraft 1.8.0's launcher options mark userProperties as
+			// required (1.8.1+ gives it a "{}" default instead).
+			if (nodeProperty('minecraft_version') == '1.8') {
+				programArgs '--userProperties', '{}'
+			}
 		}
 	}
 }
