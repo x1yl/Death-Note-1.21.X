@@ -117,13 +117,12 @@ All version definitions (including which Minecraft releases each build targets) 
 
    | Ornithe build node (`legacy/`) | Works on Minecraft |
    | --- | --- |
-   | `1.14.3`, `1.14.2`, `1.14.1`, `1.14` | each exact version |
-   | `1.13.2`, `1.13.1`, `1.13` | each exact version |
-   | `1.12.2`, `1.12.1`, `1.12` | each exact version |
-   | `1.11.2`, `1.11.1`, `1.11` | each exact version |
-   | `1.10.2`, `1.10.1`, `1.10` | each exact version |
-   | `1.9.4`, `1.9.3`, `1.9.2`, `1.9.1`, `1.9` | each exact version |
-   | `1.8.9`, `1.8.8`, `1.8.7`, `1.8.6`, `1.8.3`, `1.8.2`, `1.8.1`, `1.8` | each exact version |
+   | `1.14` | 1.14 – 1.14.3 |
+   | `1.13.1` | 1.13.1 – 1.13.2 |
+   | `1.13` | 1.13 |
+   | `1.11` | 1.11 – 1.12.2 |
+   | `1.9` | 1.9 – 1.10.2 |
+   | `1.8` | 1.8 – 1.8.9 |
 
    The Ornithe build needs the [Ornithe loader](https://ornithemc.net/download) instead of upstream Fabric Loader (install via the Ornithe installer), plus Ornithe Standard Libraries at runtime. On Ornithe versions the items sit in the vanilla Misc creative tab and the book uses the vanilla screen.
 

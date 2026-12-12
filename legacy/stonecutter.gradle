@@ -1,4 +1,4 @@
-stonecutter.active '1.12.2'
+stonecutter.active '1.11'
 
 // Build every supported Minecraft version with a single command.
 tasks.register('buildAll') {

@@ -11,6 +11,11 @@ import net.minecraft.text.Text;
 //? if >=1.9 {
 import net.minecraft.world.InteractionHand;
 //?}
+
+//? if <1.14 {
+import net.minecraft.nbt.NbtList;
+//?}
+
 import net.ornithemc.osl.networking.api.PacketBuffer;
 import net.ornithemc.osl.networking.api.PacketBuffers;
 import net.ornithemc.osl.networking.api.client.ClientPlayNetworking;
@@ -18,7 +23,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.List;
 
 @Environment(EnvType.CLIENT)
@@ -59,16 +63,12 @@ public class CustomBookEditScreen extends BookEditScreen {
         }
     }
 
-    // The written pages live in several places depending on the version:
-    // the raw NBT page list, the current page accessor, or the wrapped
-    // display lines. Field and method shapes differ between versions (and
-    // between the dev and production runtimes), so everything is found by
-    // reflection and tried in order of how complete the text is.
+    // The written pages live in different places depending on the version:
+    // the raw NBT page list (pre-1.14) or the page list itself (1.14), with
+    // the wrapped display lines as a fallback. Field names are obfuscated
+    // in a production jar, so fields are matched by their actual class.
     private String extractVictimName() throws Exception {
         String text = readPagesNbt();
-        if (text == null) {
-            text = readCurrentPageContent();
-        }
         if (text == null) {
             text = readDisplayLines();
         }
@@ -85,38 +85,37 @@ public class CustomBookEditScreen extends BookEditScreen {
 
     private String readPagesNbt() throws Exception {
         for (Field field : BookEditScreen.class.getDeclaredFields()) {
-            if (!field.getType().getSimpleName().contains("NbtList")) {
+            //? if >=1.14 {
+            /*if (!List.class.isAssignableFrom(field.getType())) {
                 continue;
             }
+            *///?} else {
+            if (!NbtList.class.isAssignableFrom(field.getType())) {
+                continue;
+            }
+            //?}
             field.setAccessible(true);
-            Object nbtList = field.get(this);
-            if (nbtList == null) {
+            Object value = field.get(this);
+            if (value == null) {
                 continue;
             }
-            List<?> pages = asList(nbtList);
-            if (pages == null) {
-                continue;
-            }
+            //? if >=1.14 {
+            /*List<?> pages = (List<?>) value;
             for (int i = pages.size() - 1; i >= 0; i--) {
-                String page = nbtStringValue(pages.get(i));
+                Object page = pages.get(i);
+                if (page instanceof String && !((String) page).trim().isEmpty()) {
+                    return (String) page;
+                }
+            }
+            *///?} else {
+            NbtList pages = (NbtList) value;
+            for (int i = pages.size() - 1; i >= 0; i--) {
+                String page = pages.getString(i);
                 if (page != null && !page.trim().isEmpty()) {
                     return page;
                 }
             }
-        }
-        return null;
-    }
-
-    private String readCurrentPageContent() throws Exception {
-        try {
-            Method method = BookEditScreen.class.getDeclaredMethod("getCurrentPageContent");
-            method.setAccessible(true);
-            Object result = method.invoke(this);
-            if (result instanceof String && !((String) result).trim().isEmpty()) {
-                return (String) result;
-            }
-        } catch (NoSuchMethodException ignored) {
-            // Older/newer shapes may not expose this accessor.
+            //?}
         }
         return null;
     }
@@ -146,41 +145,5 @@ public class CustomBookEditScreen extends BookEditScreen {
             }
         }
         return null;
-    }
-
-    private static List<?> asList(Object value) throws Exception {
-        if (value instanceof List) {
-            return (List<?>) value;
-        }
-        try {
-            Field elements = value.getClass().getDeclaredField("elements");
-            elements.setAccessible(true);
-            Object inner = elements.get(value);
-            return inner instanceof List ? (List<?>) inner : null;
-        } catch (NoSuchFieldException ignored) {
-            return null;
-        }
-    }
-
-    private static String nbtStringValue(Object element) throws Exception {
-        if (element == null) {
-            return null;
-        }
-        for (String methodName : new String[]{"asString", "getString"}) {
-            try {
-                Method method = element.getClass().getMethod(methodName);
-                Object result = method.invoke(element);
-                if (result instanceof String) {
-                    return (String) result;
-                }
-            } catch (NoSuchMethodException ignored) {
-                // Try the next accessor shape.
-            }
-        }
-        String text = element.toString();
-        if (text.length() >= 2 && text.startsWith("\"") && text.endsWith("\"")) {
-            text = text.substring(1, text.length() - 1);
-        }
-        return text;
     }
 }
