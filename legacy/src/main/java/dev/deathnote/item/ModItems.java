@@ -18,6 +18,7 @@ import net.minecraft.world.World;
 import net.ornithemc.osl.core.api.util.NamespacedIdentifiers;
 import net.ornithemc.osl.items.api.ItemEvents;
 import net.ornithemc.osl.items.api.ItemRegistry;
+import net.ornithemc.osl.items.impl.ItemRegistryImpl;
 
 //? if <1.14 {
 import net.minecraft.item.FoodItem;
@@ -41,13 +42,30 @@ public class ModItems {
     public static void registerModItems() {
         DeathNote.LOGGER.info("Registering Mod Items for " + DeathNote.MOD_ID);
 
-        // Registration has to wait until vanilla item registration is done;
-        // doing it in the entrypoint is too early for models and creative tabs.
-        ItemEvents.REGISTER_ITEMS.register(() -> {
-            SHINIGAMI_APPLE = register("shinigami_apple", new ShinigamiAppleItem());
-            POTATO_CHIP = register("potato_chip", new PotatoChipItem());
-            DEATH_NOTE_ITEM = register("death_note_item", new DeathNoteItem());
-        });
+        // OSL unlocks its item registry while vanilla items are registered
+        // and fires REGISTER_ITEMS when that is done. The entrypoint can run
+        // after vanilla registration but still see the registry locked, so
+        // when it already holds the vanilla items, clear the flag and
+        // register directly. If it is still empty, wait for the event.
+        try {
+            if (!ItemRegistry.identifierSet().isEmpty()) {
+                ItemRegistryImpl.unlock();
+            }
+
+            registerAll();
+        } catch (IllegalStateException e) {
+            ItemEvents.REGISTER_ITEMS.register(ModItems::registerAll);
+        }
+    }
+
+    private static void registerAll() {
+        if (SHINIGAMI_APPLE != null) {
+            return;
+        }
+
+        SHINIGAMI_APPLE = register("shinigami_apple", new ShinigamiAppleItem());
+        POTATO_CHIP = register("potato_chip", new PotatoChipItem());
+        DEATH_NOTE_ITEM = register("death_note_item", new DeathNoteItem());
     }
 
     //? if >=1.14 {
