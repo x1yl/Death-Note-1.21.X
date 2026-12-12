@@ -1,6 +1,10 @@
 name: build
 on: [pull_request, push]
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   versions:
     runs-on: ubuntu-latest
@@ -28,8 +32,13 @@ jobs:
   build:
     needs: versions
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     strategy:
       fail-fast: false
+      # Each job downloads a full Gradle/Minecraft setup on a cold cache.
+      # Running a few dozen at once is what triggered Maven Central's rate
+      # limiting; a cap also lets later jobs reuse the first job's cache.
+      max-parallel: 12
       matrix:
         include: ${{ fromJson(needs.versions.outputs.list) }}
     steps:
@@ -40,6 +49,10 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
+      - name: use maven central mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/gradle/ci-repositories.init.gradle ~/.gradle/init.d/
       - name: make gradle wrapper executable
         working-directory: ${{ matrix.dir }}
         run: chmod +x ./gradlew
@@ -49,7 +62,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ matrix.dir }}-${{ hashFiles('**/build.gradle', '**/settings.gradle', '**/gradle.properties', '**/*.toml') }}
+          key: gradle-${{ runner.os }}-${{ matrix.dir }}-${{ hashFiles('**/build.gradle', '**/settings.gradle', '**/gradle.properties', '**/*.toml', '.github/gradle/*.init.gradle') }}
           restore-keys: |
             gradle-${{ runner.os }}-${{ matrix.dir }}-
       - name: build ${{ matrix.version }}
@@ -65,16 +78,8 @@ jobs:
             fi
           done
           if [ "$ok" != 1 ]; then exit 1; fi
-      - name: smoke test ${{ matrix.version }}
-        shell: bash
-        run: |
-          ok=0
-          for attempt in 1 2; do
-            if bash scripts/smoke.sh ${{ matrix.version }} ${{ matrix.dir }}; then ok=1; break; fi
-            echo "smoke attempt $attempt failed; retrying in 15s"
-            sleep 15
-          done
-          if [ "$ok" != 1 ]; then exit 1; fi
+      # Upload before the smoke test so a smoke failure can never hide a
+      # jar that built fine.
       - name: upload ${{ matrix.version }}
         uses: actions/upload-artifact@v7
         with:
@@ -83,3 +88,13 @@ jobs:
             ${{ matrix.dir }}/versions/${{ matrix.version }}/build/libs/*.jar
             !${{ matrix.dir }}/versions/${{ matrix.version }}/build/libs/*-sources.jar
           if-no-files-found: error
+      - name: smoke test ${{ matrix.version }}
+        shell: bash
+        run: |
+          ok=0
+          for attempt in 1 2 3; do
+            if bash scripts/smoke.sh ${{ matrix.version }} ${{ matrix.dir }}; then ok=1; break; fi
+            echo "smoke attempt $attempt failed; retrying in 15s"
+            sleep 15
+          done
+          if [ "$ok" != 1 ]; then exit 1; fi

@@ -1,0 +1,16 @@
+// Maven Central rate-limits bursts of downloads with HTTP 429, which used to
+// fail CI when many version jobs resolved dependencies at the same time.
+// Google mirrors Central and does not rate-limit like that, so point every
+// Central repository at the mirror instead of adding another repository
+// after it (Gradle would still try the original URL first).
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2'
+
+allprojects {
+    repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach { repository ->
+        def url = repository.url.toString()
+        if (url.startsWith('https://repo.maven.apache.org/maven2') ||
+                url.startsWith('https://repo1.maven.org/maven2')) {
+            repository.url = mirror
+        }
+    }
+}
